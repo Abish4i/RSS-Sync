@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title or 'Home' }}{% endblock %}
+
+{% block content %}
+  <h1>{{ title or 'Latest Finance News' }}</h1>
+  <hr>
+  {% for article in articles.items %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title"><a href="{{ article.link }}" target="_blank">{{ article.title }}</a></h5>
+        <h6 class="card-subtitle mb-2 text-muted">{{ article.source }} - {{ article.published.strftime('%Y-%m-%d %H:%M') }}</h6>
+        <p class="card-text">{{ article.summary|safe }}</p>
+        <div>
+          {% for tag in article.tags %}
+            <a href="{{ url_for('main.tagged_articles', tag_name=tag.name) }}" class="badge badge-secondary">{{ tag.name }}</a>
+          {% endfor %}
+        </div>
+        <div class="mt-2">
+          <form action="{{ url_for('main.bookmark', article_id=article.id) }}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-sm {{ 'btn-success' if article.bookmarked else 'btn-outline-success' }}">
+              {{ 'Bookmarked' if article.bookmarked else 'Bookmark' }}
+            </button>
+          </form>
+          <form action="{{ url_for('main.add_tag', article_id=article.id) }}" method="post" style="display: inline;">
+            <input type="text" name="tag" placeholder="Add tag" class="form-control-sm">
+            <button type="submit" class="btn btn-sm btn-primary">Tag</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  <nav>
+    <ul class="pagination">
+      {% if articles.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=articles.prev_num) }}">Previous</a></li>
+      {% endif %}
+      {% for page_num in articles.iter_pages() %}
+        {% if page_num %}
+          <li class="page-item {{ 'active' if articles.page == page_num else '' }}"><a class="page-link" href="{{ url_for('main.index', page=page_num) }}">{{ page_num }}</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+        {% endif %}
+      {% endfor %}
+      {% if articles.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=articles.next_num) }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endblock %}
